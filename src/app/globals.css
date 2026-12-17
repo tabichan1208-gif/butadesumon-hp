@@ -170,9 +170,9 @@
 /* Compact pricing cards */
 .pricing-grid{gap:9px;align-items:start}.pricing-grid article{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:130px;min-height:0;padding:10px;text-align:center}.pricing-grid h3{width:100%;margin:0 0 3px;font-size:16px;line-height:1.35;text-align:center}.pricing-grid strong{width:100%;font-size:20px;line-height:1.3;text-align:center}.pricing-grid p{width:100%;margin:4px 0 0;line-height:1.4;text-align:center;overflow-wrap:anywhere}
 /* Desktop: start a new row whenever the price category (card color) changes. */
-@media(hover:hover) and (pointer:fine){.pricing-grid{display:flex;flex-direction:column;gap:9px}.pricing-group{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}}
-/* Keep the existing compact mixed grid on touch devices. */
-@media not all and (hover:hover) and (pointer:fine){.pricing-group{display:contents}}
+@media(min-width:801px){.pricing-grid{display:flex;flex-direction:column;gap:9px}.pricing-group{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}}
+/* Keep the existing compact mixed grid on tablet and mobile. */
+@media(max-width:800px){.pricing-group{display:contents}}
 @media(max-width:600px){.pricing-grid{gap:6px;align-items:start}.pricing-grid article{height:108px;min-height:0;padding:7px 5px;justify-content:center;text-align:center}.pricing-grid h3{margin:0 0 2px;font-size:12px;line-height:1.25;text-align:center}.pricing-grid strong{font-size:17px;line-height:1.25;text-align:center}.pricing-grid p{margin:3px 0 0;font-size:10px;line-height:1.3;text-align:center}}
 
 /* Compact visit-guide cards on phones */
