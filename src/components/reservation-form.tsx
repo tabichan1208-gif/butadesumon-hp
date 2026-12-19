@@ -3,7 +3,7 @@
 import { FormEvent, useMemo, useRef, useState } from "react";
 import type { BusinessException,BusinessSchedule } from "@/lib/business-calendar";
 
-const durations = [15, 30, 45, 60];
+const durations = [30, 60, 90, 120];
 const localDateString = (date=new Date()) => new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,10);
 type Confirmation={id:string;date:string;time:string;duration:number;name:string;adults:number;children:number;infants:number;parking:boolean;note:string};
 
@@ -25,8 +25,8 @@ export function ReservationForm({schedule,exceptions}:{schedule:BusinessSchedule
     if(!reservationDate||exception?.kind==="CLOSED"||(!exception&&schedule.closed_weekdays.includes(new Date(`${reservationDate}T12:00:00`).getDay()||7)))return options;
     const open=exception?.kind==="OPEN"?exception.open_time!:schedule.open_time,close=exception?.kind==="OPEN"?exception.close_time!:schedule.close_time;
     const openMinutes=Number(open.slice(0,2))*60+Number(open.slice(3,5)),closeMinutes=Number(close.slice(0,2))*60+Number(close.slice(3,5));
-    const earliest=reservationDate===localDateString(now)?Math.floor(currentMinutes/15)*15+15:openMinutes;
-    for(let minute=Math.max(openMinutes,earliest);minute+duration<=closeMinutes;minute+=15)options.push(`${String(Math.floor(minute/60)).padStart(2,"0")}:${String(minute%60).padStart(2,"0")}`);
+    const earliest=reservationDate===localDateString(now)?Math.floor(currentMinutes/30)*30+30:openMinutes;
+    for(let minute=Math.max(openMinutes,earliest);minute+duration<=closeMinutes;minute+=30)options.push(`${String(Math.floor(minute/60)).padStart(2,"0")}:${String(minute%60).padStart(2,"0")}`);
     return options;
   },[duration,reservationDate,schedule,exceptions]);
   const selectedCloseTime = useMemo(() => {
@@ -52,7 +52,7 @@ export function ReservationForm({schedule,exceptions}:{schedule:BusinessSchedule
     if (!response?.ok) {
       const result = await response?.json().catch(() => ({}));
       const code = String(result?.code ?? "");
-      setError(code.includes("CLOSED_DAY") ? "この日は休業日のため予約できません。" : code.includes("CAPACITY") ? "この時間は定員に達しています。開始時間・利用時間・人数のいずれかを変更してください。" : code.includes("PARKING") ? "この時間の駐車場は予約済みです。「利用しない」を選ぶか、開始時間を変更してください。" : code.includes("PAST_DATE") ? "過去の日付は予約できません。" : code.includes("PAST_TIME") ? "過ぎた時間は予約できません。現在時刻より後の時間をお選びください。" : code.includes("BUSINESS_HOURS")||code.includes("business_hours") ? "選択した日の営業時間内でお選びください。" : code.includes("INVALID") ? "入力内容に不備があります。来店日・時間・人数・お名前・電話番号をご確認ください。" : "通信エラーのため予約を送信できませんでした。入力内容は残っています。時間をおいて再度お試しください。");
+      setError(code.includes("CLOSED_DAY") ? "この日は休業日のため予約できません。" : code.includes("CAPACITY") ? "この時間は定員に達しています。開始時間・利用時間・人数のいずれかを変更してください。" : code.includes("PARKING") ? "この時間の駐車場は予約済みです。「利用しない」を選ぶか、開始時間を変更してください。" : code.includes("PAST_DATE") ? "過去の日付は予約できません。" : code.includes("PAST_TIME") ? "過ぎた時間は予約できません。現在時刻より後の時間をお選びください。" : code.includes("INVALID_SLOT") ? "開始時間は30分刻みでお選びください。" : code.includes("INVALID_DURATION") ? "利用時間は30分・60分・90分・120分からお選びください。" : code.includes("BUSINESS_HOURS")||code.includes("business_hours") ? "選択した日の営業時間内でお選びください。" : code.includes("INVALID") ? "入力内容に不備があります。来店日・時間・人数・お名前・電話番号をご確認ください。" : "通信エラーのため予約を送信できませんでした。入力内容は残っています。時間をおいて再度お試しください。");
       window.setTimeout(()=>errorRef.current?.scrollIntoView({behavior:"smooth",block:"center"}),0);
       return;
     }

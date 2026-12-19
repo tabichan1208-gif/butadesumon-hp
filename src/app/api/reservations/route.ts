@@ -8,6 +8,10 @@ export async function POST(request: Request) {
   if (!url || !key) return NextResponse.json({ ok: true, demo: true });
 
   const date=String(body.p_reservation_date??""),start=String(body.p_start_time??"");
+  const duration=Number(body.p_duration_minutes);
+  const startMinutes=/^\d{2}:\d{2}/.test(start)?Number(start.slice(0,2))*60+Number(start.slice(3,5)):NaN;
+  if(![30,60,90,120].includes(duration))return NextResponse.json({ok:false,code:"INVALID_DURATION"},{status:400});
+  if(!Number.isFinite(startMinutes)||startMinutes%30!==0)return NextResponse.json({ok:false,code:"INVALID_SLOT"},{status:400});
   const headers={apikey:key,Authorization:`Bearer ${key}`};
   const [scheduleResponse,exceptionResponse]=await Promise.all([
     fetch(`${url}/rest/v1/business_schedule?id=eq.true&select=closed_weekdays,open_time,close_time`,{headers,cache:"no-store"}),
